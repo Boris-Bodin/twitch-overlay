@@ -1,150 +1,199 @@
-<html>
-<style>
-    @import url(//cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css);
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Overlay</title>
+    <style>
+        :root {
+            /* Cotes figees sur la composition OBS : browser source 1600x900 upscalee
+               vers un canvas 1920x1080 (facteur 1.2). Les sources Screen / Cam / Goals
+               sont positionnees en dur par-dessus ces zones ; les modifier desaligne OBS.
+               Reference canvas : Screen (0,0) 1495x841 - Goals (80,890) 1341x145 - Cam (1495,808) 423x272 */
+            --screen-height: 700px;
+            --goals-width: 1134px;
+            --goals-height: 132px;
+            --goals-gap: 36px;
+            --sidebar-width: 355px;
+            --cam-height: 230px;
 
-    * {
-        box-sizing: border-box;
-    }
+            --plate: #212121;
+            --text-on-brand: #fff;
 
-    html, body {
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        margin: 0;
-        --border-size: 5px;
-    }
+            --space-2: 8px;
+            --space-4: 16px;
+            --space-5: 20px;
+            --space-10: 40px;
 
-    body {
-        position: relative;
-        background-image: url('./background.webp');
-        background-size: auto;
-        display: flex;
-    }
+            --radius: 5px;
+            --chip-width: 50px;
+            --chip-height: 44px;
+            --icon-size: 20px;
+            --arrow-size: 8px;
+        }
 
-    .container {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        flex-direction: row;
-    }
+        * {
+            box-sizing: border-box;
+        }
 
-    .left {
-        flex: 1 1 auto;
-        display: flex;
-        flex-direction: column;
-    }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            margin: 0;
+        }
 
-    .right {
-        display: flex;
-        /*flex-basis: 20%;*/
-        flex-direction: column;
-    }
+        body {
+            display: flex;
+            background-image: url('./background.webp');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+        }
 
-    .screen {
-        flex: 1 1 auto;
-        background-color: #212121;
-    }
+        .container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: row;
+        }
 
-    .goals {
-        --goals-ration: 0.75;
-        margin: 40px auto;
-        width: calc(1480px * var(--goals-ration));
-        height: calc(160px * var(--goals-ration));
-        background-color: #212121;
-    }
+        .left {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+        }
 
-    .cam {
-        min-height: 225px;
-        min-width: 355px;
-        background-color: #212121;
-    }
+        .right {
+            display: flex;
+            flex-direction: column;
+            width: var(--sidebar-width);
+        }
 
-    .socials {
-        flex: 1 1 auto;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-around;
-        align-items: center;
-        padding: 40px 0;
-    }
+        .screen {
+            flex: none;
+            height: var(--screen-height);
+            background-color: var(--plate);
+        }
 
+        .goals {
+            flex: none;
+            width: var(--goals-width);
+            height: var(--goals-height);
+            margin: var(--goals-gap) auto 0;
+            background-color: var(--plate);
+        }
 
-    .social {
-        border-radius: 5px;
-        box-shadow: 0 0 10px 0 #000000;
-        margin: 2px;
-        display: flex;
-        flex-direction: row;
-    }
+        .cam {
+            flex: none;
+            height: var(--cam-height);
+            background-color: var(--plate);
+        }
 
-    .social > span {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 150px;
-        white-space: nowrap;
-        color: #FFF;
-        background: var(--social-color);
-        border-radius: 0 5px 5px 0
-    }
+        .socials {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: var(--space-4);
+            padding: var(--space-10) var(--space-4);
+        }
 
-    .social > i {
-        padding: 13px;
-        line-height: 1em;
-        display: flex;
-        border-radius: 5px 0 0 5px;
-        position: relative;
-        width: 50px;
-        font-size: 1.25em;
-        color: #fff;
-        background: #212121
-    }
+        .social {
+            display: flex;
+            flex-direction: row;
+            height: var(--chip-height);
+            border-radius: var(--radius);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .55);
+        }
 
-    .social > i:after {
-        content: "";
-        border: 8px solid;
-        border-color: transparent transparent transparent #222;
-        position: absolute;
-        top: 13px;
-        right: -15px
-    }
+        .social-icon {
+            flex: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            width: var(--chip-width);
+            color: var(--text-on-brand);
+            background: var(--plate);
+            border-radius: var(--radius) 0 0 var(--radius);
+        }
 
-    .social-twitter {
-        --social-color: #1da1f2;
-    }
+        .social-icon svg {
+            width: var(--icon-size);
+            height: var(--icon-size);
+            fill: currentColor;
+        }
 
-    .social-linkedin {
-        --social-color: #0077b5;
-    }
+        .social-icon::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            right: calc(var(--arrow-size) * -2 + 1px);
+            transform: translateY(-50%);
+            border: var(--arrow-size) solid transparent;
+            border-left-color: var(--plate);
+        }
 
-    .social-twitch {
-        --social-color: #6441a5;
-    }
+        .social-label {
+            flex: 1 1 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-on-brand);
+            background: var(--social-color);
+            border-radius: 0 var(--radius) var(--radius) 0;
+        }
 
-    .social-medium {
-        --social-color: #00ab6c;
-    }
+        /* Couleurs de marque officielles, toutes >= 4.5:1 avec du texte blanc. */
+        .social-x {
+            --social-color: #000000;
+        }
 
+        .social-twitch {
+            --social-color: #9146ff;
+        }
 
-</style>
+        .social-medium {
+            --social-color: #000000;
+        }
+
+        .social-linkedin {
+            --social-color: #0a66c2;
+        }
+    </style>
+</head>
 <body>
 <div class="container">
     <div class="left">
-        <div class="screen">
-
-        </div>
-        <iframe class="goals" frameborder="0" src="https://dashboard.twitch.tv/widgets/goal/boris_bodin"></iframe>
+        <div class="screen"></div>
+        <div class="goals"></div>
     </div>
     <div class="right">
         <div class="socials">
-            <div class="social social-twitter"><i class="fa-brands fa-x-twitter"></i><span>@BorisBodin</span></div>
-            <div class="social social-twitch"><i class="fa-brands fa-twitch"></i><span>Boris_Bodin</span></div>
-            <div class="social social-medium"><i class="fa-brands fa-medium"></i><span>@boris.bodin</span></div>
-            <div class="social social-linkedin"><i class="fa-brands fa-linkedin"></i><span>boris-bodin</span></div>
+            <div class="social social-x">
+                <span class="social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></span>
+                <span class="social-label">@BorisBodin</span>
+            </div>
+            <div class="social social-twitch">
+                <span class="social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg></span>
+                <span class="social-label">Boris_Bodin</span>
+            </div>
+            <div class="social social-medium">
+                <span class="social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg></span>
+                <span class="social-label">@boris.bodin</span>
+            </div>
+            <div class="social social-linkedin">
+                <span class="social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg></span>
+                <span class="social-label">boris-bodin</span>
+            </div>
         </div>
-        <div class="cam">
-
-        </div>
+        <div class="cam"></div>
     </div>
 </div>
 </body>
